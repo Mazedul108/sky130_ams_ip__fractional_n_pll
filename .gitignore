@@ -1,0 +1,15 @@
+# Simulation output files
+*.raw
+*.log
+*.psf
+*.tmp
+*.bak
+*.swp
+*~
+
+# Python temporary files
+__pycache__/
+*.pyc
+
+# Generated simulation directories
+runs/
