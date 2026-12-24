@@ -13,8 +13,8 @@ ypos2=2
 divy=5
 subdivy=1
 unity=1
-x1=1.1913844e-06
-x2=1.2010557e-06
+x1=0
+x2=2e-05
 divx=5
 subdivx=1
 xlabmag=1.0
@@ -28,15 +28,15 @@ logx=0
 logy=0
 sim_type=tran}
 B 2 1060 -760 1860 -360 {flags=graph
-y1=-0.77435183
-y2=2.9581281
+y1=-0.17
+y2=2
 ypos1=0
 ypos2=2
 divy=5
 subdivy=1
 unity=1
-x1=1.2213909e-06
-x2=1.229128e-06
+x1=1.23988e-05
+x2=1.9907065e-05
 divx=5
 subdivx=1
 xlabmag=1.0
@@ -50,15 +50,15 @@ logx=0
 logy=0
 }
 B 2 1060 -340 1860 60 {flags=graph
-y1=-0.00039
-y2=2
+y1=1.0049854
+y2=1.0207684
 ypos1=0
 ypos2=2
 divy=5
 subdivy=1
 unity=1
-x1=1.2213909e-06
-x2=1.229128e-06
+x1=1.23988e-05
+x2=1.9907065e-05
 divx=5
 subdivx=1
 xlabmag=1.0
@@ -70,6 +70,119 @@ dataset=-1
 unitx=1
 logx=0
 logy=0
+hcursor1_y=1.0094269
+hcursor2_y=1.0167903}
+B 2 1870 -340 2670 60 {flags=graph
+y1=-0.2
+y2=3.6
+ypos1=0
+ypos2=2
+divy=5
+subdivy=1
+unity=1
+x1=1.23988e-05
+x2=1.9907065e-05
+divx=5
+subdivx=1
+xlabmag=1.0
+ylabmag=1.0
+legendmag=1.0
+dataset=-1
+unitx=1
+logx=0
+logy=0
+hcursor1_y=1.2472807
+color=7
+node=x1.up_cp
+hcursor2_y=0.91181599}
+B 2 1870 -750 2670 -350 {flags=graph
+y1=-0.071
+y2=1.9
+ypos1=0
+ypos2=2
+divy=5
+subdivy=1
+unity=1
+x1=1.23988e-05
+x2=1.9907065e-05
+divx=5
+subdivx=1
+xlabmag=1.0
+ylabmag=1.0
+legendmag=1.0
+dataset=-1
+unitx=1
+logx=0
+logy=0
+hcursor1_y=1.2472807
+color=10
+node=x1.up_pfd}
+B 2 2700 -350 3500 50 {flags=graph
+y1=-0.2
+y2=3.5
+ypos1=0
+ypos2=2
+divy=5
+subdivy=1
+unity=1
+x1=1.23988e-05
+x2=1.9907065e-05
+divx=5
+subdivx=1
+xlabmag=1.0
+ylabmag=1.0
+legendmag=1.0
+dataset=-1
+unitx=1
+logx=0
+logy=0
+hcursor1_y=1.2472807
+color=7
+node=x1.down_cp}
+B 2 2700 -760 3500 -360 {flags=graph
+y1=-0.071
+y2=1.9
+ypos1=0
+ypos2=2
+divy=5
+subdivy=1
+unity=1
+x1=1.23988e-05
+x2=1.9907065e-05
+divx=5
+subdivx=1
+xlabmag=1.0
+ylabmag=1.0
+legendmag=1.0
+dataset=-1
+unitx=1
+logx=0
+logy=0
+hcursor1_y=0.75981846
+color=10
+node=x1.down_pfd}
+B 2 1065 70 1865 470 {flags=graph
+y1=-0.11
+y2=3.8
+ypos1=0
+ypos2=2
+divy=5
+subdivy=1
+unity=1
+x1=1.23988e-05
+x2=1.9907065e-05
+divx=5
+subdivx=1
+xlabmag=1.0
+ylabmag=1.0
+legendmag=1.0
+dataset=-1
+unitx=1
+logx=0
+logy=0
+color="7 10"
+node="x1.up_cp
+x1.down_cp"
 }
 N -700 -90 -600 -90 {lab=vin_ref}
 N -440 -480 -440 -330 {lab=DVDD}
@@ -264,21 +377,22 @@ C {lab_wire.sym} -2560 -60 3 1 {name=p52 sig_type=std_logic lab=AVDD}
 C {lab_wire.sym} -2500 -60 3 1 {name=p53 sig_type=std_logic lab=AVDD}
 C {lab_wire.sym} -2560 90 3 1 {name=p54 sig_type=std_logic lab=IDC}
 C {lab_wire.sym} -2500 90 3 1 {name=p55 sig_type=std_logic lab=iref}
-C {code.sym} -775 -480 0 0 {name=TT_MODELS
+C {code.sym} -775 -480 0 0 {name=SS_MODELS
 only_toplevel=true
 format="tcleval( @value )"
 value="
 ** opencircuitdesign pdks install
-.lib $::SKYWATER_MODELS/sky130.lib.spice tt
+.lib $::SKYWATER_MODELS/sky130.lib.spice ss
 "
 spice_ignore=false}
 C {code_shown.sym} -2300 245 0 0 {name=COMMANDS
 simulator=ngspice
 only_toplevel=false
 value="
-.param dvdd=1.8 dvss=0 avdd=3.3 avss=0 iref=5u idc=20u
-.param tref=100n tdel=5n tr=100p tstop=4u tempv=27
+.param dvdd=1.62 dvss=0 avdd=3 avss=0 iref=5u idc=20u
+.param tref=100n tdel=5n tr=100p tstop=20u tempv=-40
 .param nw=31 kw=0 mc=\{dvdd\}
+.param nexp=\{33+nw-32*floor((nw+1)/32)\}
 .param m0=\{dvdd*(nw-2*floor(nw/2))\}
 .param m1=\{dvdd*(floor(nw/2)-2*floor(nw/4))\}
 .param m2=\{dvdd*(floor(nw/4)-2*floor(nw/8))\}
@@ -298,6 +412,9 @@ value="
 .param k11=\{dvdd*(floor(kw/2048)-2*floor(kw/4096))\}
 .temp \{tempv\}
 .csparam tstop_c=\{tstop\}
+.csparam dvdd_c=\{dvdd\}
+.csparam avdd_c=\{avdd\}
+.csparam nexp_c=\{nexp\}
 .include /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
 .global VPWR VGND VPB VNB
 Vpwr VPWR 0 \{dvdd\}
@@ -308,17 +425,20 @@ Vd0 x1.DIV_ctrl[0] 0 \{dvdd\}
 Vd1 x1.DIV_ctrl[1] 0 0
 Ed0 dctl0 0 x1.DIV_ctrl[0] 0 1
 Ed1 dctl1 0 x1.DIV_ctrl[1] 0 1
-.ic v(v_control)=1.0
+.ic v(v_control)=0
+.ic v(out)=0
 .option klu
 .control
-  option gmin=1e-10 itl1=500 itl2=500 reltol=2e-3
+  set num_threads=4
+  option gmin=1e-15 itl1=500 itl2=500 reltol=2e-3
   set wr_singlescale
   set wr_vecnames
   save v(vin_ref) v(vin_osc) v(dvout) v(out) v(x1.up_pfd) v(x1.down_pfd) v(x1.up_cp) v(x1.down_cp) v(v_control) v(dctl0) v(dctl1)
-  tran 100p $&tstop_c 0 100p
+  optran 0 0 0 100p 20n 0
+  tran 1p $&tstop_c 0 20p
   write fractional_pll_top_tb.raw v(vin_ref) v(vin_osc) v(dvout) v(out) v(x1.up_pfd) v(x1.down_pfd) v(x1.up_cp) v(x1.down_cp) v(v_control) v(dctl0) v(dctl1)
   wrdata pll_wave.txt v(vin_ref) v(vin_osc) v(dvout) v(out) v(x1.up_pfd) v(x1.down_pfd) v(x1.up_cp) v(x1.down_cp) v(v_control) v(dctl0) v(dctl1)
-  shell python3 /headless/.xschem/simulations/pll_post.py pll_wave.txt 1.8 3.3 40 0.01 0.6
+  shell python3 /headless/.xschem/simulations/pll_post_ssc.py pll_wave.txt $&dvdd_c $&avdd_c $&nexp_c 0.01 15 20
   load pll_div.raw
   write pll_div_b.raw all
   shell cat pll_results.txt
