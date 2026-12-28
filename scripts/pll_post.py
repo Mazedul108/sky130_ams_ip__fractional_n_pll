@@ -6,7 +6,8 @@ dvdd = float(sys.argv[2]) if len(sys.argv) > 2 else 1.8
 avdd = float(sys.argv[3]) if len(sys.argv) > 3 else 3.3
 nexp = float(sys.argv[4]) if len(sys.argv) > 4 else 0.0
 tol = float(sys.argv[5]) if len(sys.argv) > 5 else 0.01
-win = float(sys.argv[6]) if len(sys.argv) > 6 else 0.7
+w_start = float(sys.argv[6]) * 1e-6 if len(sys.argv) > 6 else 15e-6
+w_stop = float(sys.argv[7]) * 1e-6 if len(sys.argv) > 7 else 20e-6
 
 d = np.loadtxt(fn, skiprows=1)
 t = d[:, 0]
@@ -26,11 +27,15 @@ tref = rising(d[:, col["ref"]], h)
 tfb = rising(d[:, col["fb"]], h)
 tdv = rising(d[:, col["dv"]], h)
 tout = rising(d[:, col["out"]], avdd / 2)
-t0 = win * tend
-res = [f"Run length = {tend*1e6:.2f} us, analysis window = {t0*1e6:.2f} to {tend*1e6:.2f} us"]
+if tend < w_stop * 0.999:
+    msg = f"ERROR: run ended at {tend*1e6:.3f} us, window needs {w_stop*1e6:.1f} us"
+    open("pll_results.txt", "w").write(msg + "\n")
+    sys.exit(msg)
+t0, t1 = w_start, w_stop
+res = [f"Run length = {tend*1e6:.2f} us, analysis window = {t0*1e6:.2f} to {t1*1e6:.2f} us"]
 
 def freq(te):
-    s = te[te >= t0]
+    s = te[(te >= t0) & (te <= t1)]
     if len(s) < 3:
         return float("nan")
     return (len(s) - 1) / (s[-1] - s[0])
@@ -46,16 +51,44 @@ if nexp > 0:
 res.append(f"Lock check, |ffb - fref| / fref = {abs(ffb-fref)/fref*100:.4f} %")
 
 vc = d[:, col["vc"]]
-m = t >= t0
-res.append(f"Vcontrol mean = {vc[m].mean():.4f} V")
+m = (t >= t0) & (t <= t1)
+
+def tavg(v, a, b):
+    g = np.linspace(a, b, 2001)
+    y = np.interp(g, t, v)
+    return (y.sum() - 0.5 * (y[0] + y[-1])) / (len(g) - 1)
+
+vfinal = tavg(vc, t0, t1)
+res.append(f"Vcontrol mean = {vfinal:.4f} V, min = {vc[m].min():.4f} V, max = {vc[m].max():.4f} V")
 res.append(f"Vcontrol ripple p-p = {(vc[m].max()-vc[m].min())*1e3:.2f} mV")
-bad = np.where(abs(vc - vc[m].mean()) > tol)[0]
-tl = t[bad[-1] + 1] if len(bad) and bad[-1] + 1 < len(t) else (0.0 if not len(bad) else float("nan"))
-res.append(f"Lock time (Vcontrol within +/-{tol*1e3:.0f} mV of final) = {tl*1e6:.3f} us")
+
+# lock time from the average of each reference cycle, so ripple does not count
+te = tref[tref <= t1]
+if len(te) > 2:
+    av = np.array([tavg(vc, te[i], te[i + 1]) for i in range(len(te) - 1)])
+    bad = np.where(abs(av - vfinal) > tol)[0]
+    tl = te[bad[-1] + 1] if len(bad) else te[0]
+    if tl < t0:
+        res.append(f"Lock time (cycle-average Vcontrol within +/-{tol*1e3:.0f} mV) = {tl*1e6:.3f} us")
+    else:
+        res.append("Lock time: NOT settled before the window starts")
+
+for nm, key, vdd in (("VCO out", "out", avdd), ("dvout", "dv", dvdd)):
+    v = d[:, col[key]]
+    r = rising(v, vdd / 2)
+    f = falling(v, vdd / 2)
+    r = r[(r >= t0) & (r <= t1)]
+    duty = []
+    for i in range(len(r) - 1):
+        x = f[(f > r[i]) & (f < r[i + 1])]
+        if len(x):
+            duty.append((x[0] - r[i]) / (r[i + 1] - r[i]) * 100)
+    if duty:
+        res.append(f"{nm} duty cycle = {np.mean(duty):.2f} %, swing = {v[m].min():.3f} to {v[m].max():.3f} V")
 
 pe = []
 tp = []
-for r in tref[tref >= t0]:
+for r in tref[(tref >= t0) & (tref <= t1)]:
     if len(tfb):
         j = np.argmin(abs(tfb - r))
         pe.append((tfb[j] - r) * 1e12)
@@ -69,7 +102,7 @@ for nm, key in (("UP", "up"), ("DOWN", "dn")):
     r = rising(v, h)
     f = falling(v, h)
     w = []
-    for a in r[r >= t0]:
+    for a in r[(r >= t0) & (r <= t1)]:
         b = f[f > a]
         if len(b):
             w.append(b[0] - a)
@@ -79,7 +112,7 @@ for nm, key in (("UP", "up"), ("DOWN", "dn")):
         res.append(f"PFD {nm} pulse, none in window")
 
 dc = (d[:, col["d1"]] > h) * 2 + (d[:, col["d0"]] > h) * 1
-idx = np.searchsorted(t, tref[tref >= t0] + 0.5 * (1.0 / fref)) if fref == fref else []
+idx = np.searchsorted(t, tref[(tref >= t0) & (tref <= t1)] + 0.5 * (1.0 / fref)) if fref == fref else []
 idx = np.clip(idx, 0, len(t) - 1)
 if len(idx):
     res.append(f"DIV_ctrl mean value = {dc[idx].mean():.4f}")
@@ -105,7 +138,7 @@ if len(tfb) > 3 and len(tdv) > 3:
     vcs = np.interp(tc, t, vc)
     cols = [("div_ratio", "voltage", cnt.astype(float)), ("fout_MHz", "voltage", fi), ("vcontrol", "voltage", vcs)]
     write_raw("pll_div.raw", "pll division ratio", "time", "time", tc, cols)
-    s = cnt[tc >= t0]
+    s = cnt[(tc >= t0) & (tc <= t1)]
     if len(s):
         res.append(f"Division ratio per cycle: min = {s.min():d}, max = {s.max():d}, mean = {s.mean():.4f}")
 
