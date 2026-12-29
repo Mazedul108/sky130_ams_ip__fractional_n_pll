@@ -29,9 +29,9 @@ flowchart LR
     LS2 --> OUT[CLK_OUT]
     LS2 --> DIV[Vaucher divider<br/>Multi-modulus]
     DIV -->|Feedback clock| PFD
-    K[K[11:0]] --> DSM[MASH 1-1 DSM<br/>12-bit]
+    K["K[11:0]"] --> DSM[MASH 1-1 DSM<br/>12-bit]
     DSM --> MOD[Modulus controller<br/>Ripple-carry adder]
-    N[N[4:0]] --> MOD
+    N["N[4:0]"] --> MOD
     MOD --> DIV
 ```
 
