@@ -1,0 +1,6 @@
+# xschemrc used only by scripts/run_noise.sh for batch netlisting (does not change your xschem GUI setup)
+if {[info exists env(PDK_ROOT)]} { set _proot $env(PDK_ROOT) } else { set _proot /foss/pdks }
+source $_proot/sky130A/libs.tech/xschem/xschemrc
+if {[info exists env(PLL_XSCHEM_DIR)]} { append XSCHEM_LIBRARY_PATH :$env(PLL_XSCHEM_DIR) }
+# testbenches place symbols as xschem/<name>.sym, so the project root must be in the path too
+if {[info exists env(PLL_XSCHEM_DIR)]} { append XSCHEM_LIBRARY_PATH :[file dirname $env(PLL_XSCHEM_DIR)] }

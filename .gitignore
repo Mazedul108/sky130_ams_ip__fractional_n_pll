@@ -13,3 +13,4 @@ __pycache__/
 
 # Generated simulation directories
 runs/
+sim/

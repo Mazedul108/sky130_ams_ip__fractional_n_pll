@@ -1,0 +1,795 @@
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/fractional_pll_top_tb_noise.sch
+**.subckt fractional_pll_top_tb_noise
+x1 K_in[0] IDC K_in[1] iref vin_ref K_in[2] K_in[3] MC DVDD K_in[4] DVSS v_control K_in[5] AVDD out M[0] K_in[6] dvout AVSS M[1]
++ K_in[7] vin_osc M[2] K_in[8] M[3] K_in[9] M[4] K_in[10] K_in[11] fractional_pll_top
+V1 M[4] 0 {m4}
+V2 M[3] 0 {m3}
+V3 M[2] 0 {m2}
+V4 M[1] 0 {m1}
+V5 M[0] 0 {m0}
+V6 MC 0 {mc}
+V7 K_in[0] 0 {k0}
+V8 K_in[1] 0 {k1}
+V9 K_in[2] 0 {k2}
+V10 K_in[3] 0 {k3}
+V11 K_in[4] 0 {k4}
+V12 K_in[5] 0 {k5}
+V13 K_in[6] 0 {k6}
+V14 K_in[7] 0 {k7}
+V15 K_in[8] 0 {k8}
+V16 K_in[9] 0 {k9}
+V17 K_in[10] 0 {k10}
+V18 K_in[11] 0 {k11}
+V19 DVDD 0 {dvdd}
+V20 AVDD 0 {avdd}
+V21 AVSS 0 {avss}
+V22 DVSS 0 {dvss}
+* noconn vin_osc
+* noconn dvout
+* noconn out
+* noconn v_control
+I0 AVDD iref {iref}
+I1 AVDD IDC {idc}
+V23 vin_ref 0 pulse(0 {dvdd} {tdel} {tr} {tr} {0.499*tref} {tref})
+**** begin user architecture code
+
+** opencircuitdesign pdks install
+.lib /foss/pdks/sky130A/libs.tech/combined/sky130.lib.spice tt
+
+
+
+.param dvdd=1.8 dvss=0 avdd=3.3 avss=0 iref=5u idc=20u
+.param tref=100n tdel=5.037n tr=100p tempv=27
+.param tstop=40u tstart=15u
+.param nw=27 kw=0 force=0 mc={dvdd}
+.param nbase={33+nw-32*floor((nw+1)/32)}
+.param nexp={nbase+kw/4096}
+.param m0={dvdd*(nw-2*floor(nw/2))}
+.param m1={dvdd*(floor(nw/2)-2*floor(nw/4))}
+.param m2={dvdd*(floor(nw/4)-2*floor(nw/8))}
+.param m3={dvdd*(floor(nw/8)-2*floor(nw/16))}
+.param m4={dvdd*(floor(nw/16)-2*floor(nw/32))}
+.param k0={dvdd*(kw-2*floor(kw/2))}
+.param k1={dvdd*(floor(kw/2)-2*floor(kw/4))}
+.param k2={dvdd*(floor(kw/4)-2*floor(kw/8))}
+.param k3={dvdd*(floor(kw/8)-2*floor(kw/16))}
+.param k4={dvdd*(floor(kw/16)-2*floor(kw/32))}
+.param k5={dvdd*(floor(kw/32)-2*floor(kw/64))}
+.param k6={dvdd*(floor(kw/64)-2*floor(kw/128))}
+.param k7={dvdd*(floor(kw/128)-2*floor(kw/256))}
+.param k8={dvdd*(floor(kw/256)-2*floor(kw/512))}
+.param k9={dvdd*(floor(kw/512)-2*floor(kw/1024))}
+.param k10={dvdd*(floor(kw/1024)-2*floor(kw/2048))}
+.param k11={dvdd*(floor(kw/2048)-2*floor(kw/4096))}
+.param nz=1 nt=100p kb=1.380649e-23 gam=1
+.param gm_tot=110u r_lf=20.3k
+.param icp=0 sig_pfd=0
+.param in_stage={nz*sqrt(4*kb*(tempv+273.15)*gam*gm_tot)}
+.param in_cp1={nz*0.97p}
+.param in_bp={nz*3.98p} in_bn={nz*4.11p}
+.param in_rlf={nz*sqrt(4*kb*(tempv+273.15)/r_lf)}
+.param in_pfd={nz*icp*sig_pfd*sqrt(2*10e6)}
+.param in_vc={sqrt(in_cp1*in_cp1+in_pfd*in_pfd)}
+.param sg_stage={in_stage/sqrt(2*nt)}
+.param sg_vc={in_vc/sqrt(2*nt)}
+.param sg_bp={in_bp/sqrt(2*nt)}
+.param sg_bn={in_bn/sqrt(2*nt)}
+.param sg_rlf={in_rlf/sqrt(2*nt)}
+.temp {tempv}
+.csparam tstop_c={tstop}
+.csparam tstart_c={tstart}
+.csparam dvdd_c={dvdd}
+.csparam avdd_c={avdd}
+.csparam nexp_c={nexp}
+.csparam nw_c={nw}
+.csparam kw_c={kw}
+.csparam force_c={force}
+.csparam nz_c={nz}
+.csparam temp_c={tempv}
+.include /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
+.global VPWR VGND VPB VNB
+Vpwr VPWR 0 {dvdd}
+Vpb  VPB  0 {dvdd}
+Vgnd VGND 0 {dvss}
+Vnb  VNB  0 {dvss}
+.if (force == 1)
+Vd0 x1.DIV_ctrl[0] 0 {dvdd}
+Vd1 x1.DIV_ctrl[1] 0 0
+.endif
+Ed0 dctl0 0 x1.DIV_ctrl[0] 0 1
+Ed1 dctl1 0 x1.DIV_ctrl[1] 0 1
+.if (nz == 1)
+Ivn1 x1.x6.a 0 dc 0 trnoise({sg_stage} {nt} 0 0 0 0 0)
+Ivn2 x1.x6.b 0 dc 0 trnoise({sg_stage} {nt} 0 0 0 0 0)
+Ivn3 out 0 dc 0 trnoise({sg_stage} {nt} 0 0 0 0 0)
+Icpn v_control 0 dc 0 trnoise({sg_vc} {nt} 0 0 0 0 0)
+Ibpn x1.x6.vbp 0 dc 0 trnoise({sg_bp} {nt} 0 0 0 0 0)
+Ibnn x1.x6.vbn 0 dc 0 trnoise({sg_bn} {nt} 0 0 0 0 0)
+Irlf v_control x1.x5.net1 dc 0 trnoise({sg_rlf} {nt} 0 0 0 0 0)
+.endif
+.ic v(v_control)=0
+.ic v(out)=0
+.option klu
+.control
+  set num_threads=4
+  option gmin=1e-15 itl1=500 itl2=500 reltol=2e-3
+  save v(vin_ref) v(vin_osc) v(dvout) v(v_control) v(x1.up_pfd) v(x1.down_pfd) i(v19) i(v20) i(vpwr) v(dctl0) v(dctl1)
+  optran 0 0 0 100p 20n 0
+  tran 1p $&tstop_c 0 50p
+  write fractional_pll_top_tb_noise.raw v(vin_ref) v(vin_osc) v(dvout) v(v_control) v(x1.up_pfd) v(x1.down_pfd) i(v19) i(v20) i(vpwr) v(dctl0) v(dctl1)
+  echo dvdd $&dvdd_c > run_params.txt
+  echo avdd $&avdd_c >> run_params.txt
+  echo nexp $&nexp_c >> run_params.txt
+  echo tstart $&tstart_c >> run_params.txt
+  echo tstop $&tstop_c >> run_params.txt
+  echo nw $&nw_c >> run_params.txt
+  echo kw $&kw_c >> run_params.txt
+  echo force $&force_c >> run_params.txt
+  echo nz $&nz_c >> run_params.txt
+  echo tempv $&temp_c >> run_params.txt
+.endc
+
+
+**** end user architecture code
+**.ends
+
+* expanding   symbol:  xschem/fractional_pll_top.sym # of pins=29
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/fractional_pll_top.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/fractional_pll_top.sch
+.subckt fractional_pll_top K_in[0] IDC K_in[1] iref vin_ref K_in[2] K_in[3] MC DVDD K_in[4] DVSS v_control K_in[5] AVDD out M[0]
++ K_in[6] dout AVSS M[1] K_in[7] vin_osc M[2] K_in[8] M[3] K_in[9] M[4] K_in[10] K_in[11]
+*.iopin DVDD
+*.ipin IDC
+*.opin v_control
+*.iopin DVSS
+*.iopin AVDD
+*.iopin AVSS
+*.ipin iref
+*.ipin vin_ref
+*.ipin MC
+*.ipin M[0]
+*.ipin M[1]
+*.ipin M[2]
+*.ipin M[3]
+*.ipin M[4]
+*.ipin K_in[0]
+*.ipin K_in[1]
+*.ipin K_in[2]
+*.ipin K_in[3]
+*.ipin K_in[4]
+*.ipin K_in[5]
+*.ipin K_in[6]
+*.ipin K_in[7]
+*.ipin K_in[8]
+*.ipin K_in[9]
+*.ipin K_in[10]
+*.ipin K_in[11]
+*.opin out
+*.opin dout
+*.opin vin_osc
+x1 DVDD DVSS up_pfd down_pfd vin_ref vin_osc pfd_dff_tspc
+x3 DVDD DVSS AVDD AVSS down_pfd down_cp level_shifter_lo2hi
+x4 AVDD AVSS IDC down_cp up_cp v_control charge_pump
+x5 AVSS v_control loop_filter
+x6 AVDD AVSS iref v_control out vco_ring_analog
+x7 AVDD AVSS DVDD DVSS out dout buffer_level_shifter
+x8 DVDD DVSS dout MC B[0] B[1] B[2] B[3] B[4] vin_osc vaucher_x5
+x9 DVDD DVSS K_in[0] K_in[1] K_in[2] K_in[3] K_in[4] K_in[5] K_in[6] K_in[7] K_in[8] K_in[9] K_in[10] K_in[11] vin_osc DIV_ctrl[0]
++ DIV_ctrl[1] sigma_delta_modulator_x12
+x10 DVSS DVSS DVSS DVSS DIV_ctrl[0] DIV_ctrl[1] M[0] M[1] M[2] M[3] M[4] B[0] B[1] B[2] B[3] B[4] modulus_controller_x5
+x2 DVDD DVSS AVDD AVSS up_pfd up_cp level_shifter_lo2hi_inv
+.ends
+
+
+* expanding   symbol:  xschem/pfd_dff_tspc.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/pfd_dff_tspc.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/pfd_dff_tspc.sch
+.subckt pfd_dff_tspc DVDD DVSS UP DOWN CLK_ref CLK_feedback
+*.ipin CLK_ref
+*.ipin CLK_feedback
+*.iopin DVSS
+*.opin UP
+*.opin DOWN
+*.iopin DVDD
+x1 DVDD DVSS DVDD CLK_ref net1 UP dff_tspc_reset
+x2 DVDD DVSS DVDD CLK_feedback net1 DOWN dff_tspc_reset
+x4 UP DOWN DVSS DVSS DVDD DVDD net2 sky130_fd_sc_hd__and2_2
+x3 DVDD net2 net1 DVSS pfd_inverter_chain
+.ends
+
+
+* expanding   symbol:  xschem/level_shifter_lo2hi.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/level_shifter_lo2hi.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/level_shifter_lo2hi.sch
+.subckt level_shifter_lo2hi DVDD DVSS AVDD AVSS in out
+*.iopin DVDD
+*.ipin in
+*.opin out
+*.iopin DVSS
+*.iopin AVDD
+*.iopin AVSS
+XM2 inb in DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=10 m=10
+XM1 inb in DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=4 m=4
+XM3 in_out in AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0
++ sb=0 sd=0 mult=12 m=12
+XM4 inb_out inb AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0
++ sb=0 sd=0 mult=12 m=12
+XM5 in_out inb_out AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0
++ sb=0 sd=0 mult=12 m=12
+XM6 inb_out in_out AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0
++ sb=0 sd=0 mult=12 m=12
+XM7 net1 in_out AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0
++ sb=0 sd=0 mult=2 m=2
+XM8 net1 in_out AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0
++ sd=0 mult=1
+XM9 net2 net1 AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0
++ sb=0 sd=0 mult=4 m=4
+XM10 net2 net1 AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0
++ sd=0 mult=4 m=4
+XM11 out net2 AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0
++ sb=0 sd=0 mult=8 m=8
+XM12 out net2 AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0
++ sd=0 mult=8 m=8
+.ends
+
+
+* expanding   symbol:  xschem/charge_pump.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/charge_pump.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/charge_pump.sch
+.subckt charge_pump AVDD AVSS IDC DN UP_bar output
+*.opin output
+*.iopin AVDD
+*.ipin UP_bar
+*.ipin DN
+*.iopin AVSS
+*.ipin IDC
+x1 AVDD AVSS output_mirror output IDC fb_signal two_stage_op_amp
+XM1 net1 AVSS AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=16 m=16
+XM2 net2 UP_bar AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=16 m=16
+XM3 output fb_signal net2 AVDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42
++ nrd=0.69047619047619 nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=60 m=60
+XM4 output_mirror fb_signal net1 AVDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42
++ nrd=0.69047619047619 nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=60 m=60
+XM5 output_mirror IDC net3 AVSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08
++ nrd=0.386666666666667 nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=50 m=50
+XM6 output IDC net4 AVSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=50 m=50
+XM7 net4 DN AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=16 m=16
+XM8 net3 AVDD AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=16 m=16
+XM9 IDC IDC net5 AVSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=20 m=20
+XM10 net5 AVDD AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=8 m=8
+.ends
+
+
+* expanding   symbol:  xschem/loop_filter.sym # of pins=2
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/loop_filter.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/loop_filter.sch
+.subckt loop_filter AVSS load
+*.iopin AVSS
+*.ipin load
+XR1 net1 load AVSS sky130_fd_pr__res_high_po_0p35 L=17.6 mult=1
+XC1 net1 AVSS sky130_fd_pr__cap_mim_m3_1 W=1 L=1 MF=1811.5 m=1811.5
+XC2 load AVSS sky130_fd_pr__cap_mim_m3_1 W=1 L=1 MF=1449.4 m=1449.4
+.ends
+
+
+* expanding   symbol:  xschem/vco_ring_analog.sym # of pins=5
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/vco_ring_analog.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/vco_ring_analog.sch
+.subckt vco_ring_analog AVDD AVSS iref vctrl vout
+*.iopin AVDD
+*.ipin vctrl
+*.opin vout
+*.iopin AVSS
+*.ipin iref
+x1 AVSS AVDD a vout vbp vbn current_starving_inv_analog
+x2 AVSS AVDD b a vbp vbn current_starving_inv_analog
+x3 AVSS AVDD vout b vbp vbn current_starving_inv_analog
+x4 AVDD AVSS iref vctrl vbp vbn control_starved_vco_analog
+.ends
+
+
+* expanding   symbol:  xschem/buffer_level_shifter.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/buffer_level_shifter.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/buffer_level_shifter.sch
+.subckt buffer_level_shifter AVDD AVSS DVDD DVSS IN OUT
+*.ipin IN
+*.iopin AVDD
+*.iopin AVSS
+*.iopin DVDD
+*.iopin DVSS
+*.opin OUT
+XM1 A IN AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XM2 B A DVDD DVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=4 m=4
+XM3 A IN AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=2 m=2
+XM4 B A DVSS DVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=2 m=2
+XM7 C B DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0 mult=4
++ m=4
+XM8 OUT C DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=6 m=6
+XM5 C B DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0 sd=0
++ mult=4 m=4
+XM6 OUT C DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0 sd=0
++ mult=8 m=8
+.ends
+
+
+* expanding   symbol:  xschem/vaucher_x5.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/vaucher_x5.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/vaucher_x5.sch
+.subckt vaucher_x5 DVDD DVSS CLK_in MC B[0] B[1] B[2] B[3] B[4] CLK_out
+*.iopin DVDD
+*.iopin DVSS
+*.ipin CLK_in
+*.ipin MC
+*.ipin B[0],B[1],B[2],B[3],B[4]
+*.opin CLK_out
+x1 DVDD DVSS MC_1 CLK_in B[0] net1 CLK_out_1 voucher_unit_cell_II
+x2 DVDD DVSS MC_2 CLK_out_1 B[1] MC_1 CLK_out_2 voucher_unit_cell_II
+x3 DVDD DVSS MC_3 CLK_out_2 B[2] MC_2 CLK_out_3 voucher_unit_cell_II
+x4 DVDD DVSS MC_4 CLK_out_3 B[3] MC_3 CLK_out_4 voucher_unit_cell_II
+x5 DVDD DVSS MC CLK_out_4 B[4] MC_4 CLK_out voucher_unit_cell_II
+* noconn #net1
+.ends
+
+
+* expanding   symbol:  xschem/sigma_delta_modulator_x12.sym # of pins=5
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/sigma_delta_modulator_x12.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/sigma_delta_modulator_x12.sch
+.subckt sigma_delta_modulator_x12 DVDD DVSS K_in[0] K_in[1] K_in[2] K_in[3] K_in[4] K_in[5] K_in[6] K_in[7] K_in[8] K_in[9]
++ K_in[10] K_in[11] CLK DIV_ctrl[0] DIV_ctrl[1]
+*.iopin DVDD
+*.iopin DVSS
+*.ipin K_in[0],K_in[1],K_in[2],K_in[3],K_in[4],K_in[5],K_in[6],K_in[7],K_in[8],K_in[9],K_in[10],K_in[11]
+*.ipin CLK
+*.opin DIV_ctrl[0],DIV_ctrl[1]
+x1 DVDD DVSS CLK K_in[0] K_in[1] K_in[2] K_in[3] K_in[4] K_in[5] K_in[6] K_in[7] K_in[8] K_in[9] K_in[10] K_in[11] Q_int[0]
++ Q_int[1] Q_int[2] Q_int[3] Q_int[4] Q_int[5] Q_int[6] Q_int[7] Q_int[8] Q_int[9] Q_int[10] Q_int[11] net4 accumulator_x12
+x2 DVDD DVSS CLK Q_int[0] Q_int[1] Q_int[2] Q_int[3] Q_int[4] Q_int[5] Q_int[6] Q_int[7] Q_int[8] Q_int[9] Q_int[10] Q_int[11]
++ Q_out[0] Q_out[1] Q_out[2] Q_out[3] Q_out[4] Q_out[5] Q_out[6] Q_out[7] Q_out[8] Q_out[9] Q_out[10] Q_out[11] net1 accumulator_x12
+x3 DVDD DVSS net1 CLK net2 net3 dff_tspc
+x4 net1 net6 net5 DIV_ctrl[0] DIV_ctrl[1] full_adder
+x5 net2 VGND VNB VPB VPWR net5 sky130_fd_sc_hd__inv_4
+* noconn Q_out[4]
+* noconn Q_out[5]
+* noconn Q_out[6]
+* noconn Q_out[7]
+* noconn Q_out[8]
+* noconn Q_out[9]
+* noconn Q_out[10]
+* noconn Q_out[11]
+* noconn Q_out[0]
+* noconn Q_out[1]
+* noconn Q_out[2]
+* noconn Q_out[3]
+x6 DVDD DVSS net4 CLK net6 net7 dff_tspc
+* noconn #net7
+* noconn #net3
+.ends
+
+
+* expanding   symbol:  xschem/modulus_controller_x5.sym # of pins=7
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/modulus_controller_x5.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/modulus_controller_x5.sch
+.subckt modulus_controller_x5 C_in0 B_3 B_4 B_5 DIV_ctrl[0] DIV_ctrl[1] M[0] M[1] M[2] M[3] M[4] B[0] B[1] B[2] B[3] B[4]
+*.ipin DIV_ctrl[0],DIV_ctrl[1]
+*.ipin M[0],M[1],M[2],M[3],M[4]
+*.opin B[0],B[1],B[2],B[3],B[4]
+*.ipin B_5
+*.ipin B_4
+*.ipin B_3
+*.ipin C_in0
+x1 M[0] DIV_ctrl[0] C_in0 SUM[0] C_in1 full_adder
+x6[0] SUM[0] VGND VNB VPB VPWR B[0] sky130_fd_sc_hd__inv_4
+x6[1] SUM[1] VGND VNB VPB VPWR B[1] sky130_fd_sc_hd__inv_4
+x6[2] SUM[2] VGND VNB VPB VPWR B[2] sky130_fd_sc_hd__inv_4
+x6[3] SUM[3] VGND VNB VPB VPWR B[3] sky130_fd_sc_hd__inv_4
+x6[4] SUM[4] VGND VNB VPB VPWR B[4] sky130_fd_sc_hd__inv_4
+x2 M[1] DIV_ctrl[1] C_in1 SUM[1] C_in2 full_adder
+x3 M[2] B_3 C_in2 SUM[2] C_in3 full_adder
+x4 M[3] B_4 C_in3 SUM[3] C_in4 full_adder
+x5 M[4] B_5 C_in4 SUM[4] net1 full_adder
+* noconn #net1
+.ends
+
+
+* expanding   symbol:  xschem/level_shifter_lo2hi_inv.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/level_shifter_lo2hi_inv.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/level_shifter_lo2hi_inv.sch
+.subckt level_shifter_lo2hi_inv DVDD DVSS AVDD AVSS in out
+*.iopin DVDD
+*.ipin in
+*.opin out
+*.iopin DVSS
+*.iopin AVDD
+*.iopin AVSS
+XM2 inb in DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=10 m=10
+XM1 inb in DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=4 m=4
+XM3 in_out in AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0
++ sb=0 sd=0 mult=12 m=12
+XM4 inb_out inb AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0
++ sb=0 sd=0 mult=12 m=12
+XM5 in_out inb_out AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0
++ sb=0 sd=0 mult=12 m=12
+XM6 inb_out in_out AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0
++ sb=0 sd=0 mult=12 m=12
+XM7 net1 inb_out AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116
++ sa=0 sb=0 sd=0 mult=2 m=2
+XM8 net1 inb_out AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0
++ sd=0 mult=1
+XM9 net2 net1 AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0
++ sb=0 sd=0 mult=4 m=4
+XM10 net2 net1 AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0
++ sd=0 mult=4 m=4
+XM11 out net2 AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0
++ sb=0 sd=0 mult=8 m=8
+XM12 out net2 AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0
++ sd=0 mult=8 m=8
+.ends
+
+
+* expanding   symbol:  xschem/dff_tspc_reset.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/dff_tspc_reset.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/dff_tspc_reset.sch
+.subckt dff_tspc_reset DVDD DVSS D CLK reset Q
+*.ipin DVSS
+*.ipin DVDD
+*.ipin D
+*.ipin CLK
+*.ipin reset
+*.opin Q
+XM2 B A net1 DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=1
+XM3 net1 CLK DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=8 m=8
+XM4 A D DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM5 B reset DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=8 m=8
+XM6 net4 B DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM7 Q_bar CLK net4 DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM9 B A net2 DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=16 m=16
+XM10 net3 D DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=8 m=8
+XM11 net2 CLK DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=16 m=16
+XM12 Q_bar B DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=16 m=16
+XM13 A CLK net3 DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=8 m=8
+x1 Q_bar DVSS DVSS DVDD DVDD Q sky130_fd_sc_hd__inv_4
+.ends
+
+
+* expanding   symbol:  xschem/pfd_inverter_chain.sym # of pins=4
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/pfd_inverter_chain.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/pfd_inverter_chain.sch
+.subckt pfd_inverter_chain DVDD IN OUT DVSS
+*.iopin DVDD
+*.iopin DVSS
+*.ipin IN
+*.opin OUT
+XM1 net1 IN DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=2 m=2
+XM13 net1 IN DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=6 m=6
+XM2 net2 net1 DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=2 m=2
+XM3 net2 net1 DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=6 m=6
+XM4 net3 net2 DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=2 m=2
+XM5 net3 net2 DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=6 m=6
+XM6 net4 net3 DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM7 net4 net3 DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=10 m=10
+XM8 net5 net4 DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM9 net5 net4 DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=10 m=10
+XM10 net6 net5 DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM11 net6 net5 DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=10 m=10
+XM12 net7 net6 DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM14 net7 net6 DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=10 m=10
+XM15 net8 net7 DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=6 m=6
+XM16 net8 net7 DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=16 m=16
+XM17 net9 net8 DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=6 m=6
+XM18 net9 net8 DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=16 m=16
+XM19 net10 net9 DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=6 m=6
+XM20 net10 net9 DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=16 m=16
+XM21 net11 net10 DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=6 m=6
+XM22 net11 net10 DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=16 m=16
+XM23 OUT net11 DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=8 m=8
+XM24 OUT net11 DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=20 m=20
+.ends
+
+
+* expanding   symbol:  xschem/two_stage_op_amp.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/two_stage_op_amp.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/two_stage_op_amp.sch
+.subckt two_stage_op_amp AVDD AVSS Vinp Vinn IDC Vout
+*.ipin Vinp
+*.ipin Vinn
+*.iopin AVSS
+*.iopin AVDD
+*.opin Vout
+*.ipin IDC
+XM1 net1 net1 AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=6 m=6
+XM2 net2 net1 AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=6 m=6
+XM3 Vout net2 AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=64 m=64
+XM4 net1 Vinn net3 AVSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=12 m=12
+XM5 net2 Vinp net3 AVSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=12 m=12
+XM6 net3 IDC AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=16 m=16
+XM7 Vout IDC AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=0.75 nf=1 ad=0.2175 as=0.2175 pd=2.08 ps=2.08 nrd=0.386666666666667
++ nrs=0.386666666666667 sa=0 sb=0 sd=0 mult=64 m=64
+XC1 net4 Vout sky130_fd_pr__cap_mim_m3_1 W=1 L=1 MF=365 m=365
+XR1 net4 net2 AVSS sky130_fd_pr__res_high_po_0p35 L=2.7 mult=1
+.ends
+
+
+* expanding   symbol:  xschem/current_starving_inv_analog.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/current_starving_inv_analog.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/current_starving_inv_analog.sch
+.subckt current_starving_inv_analog AVSS AVDD OUT IN Vbp Vbn
+*.ipin IN
+*.iopin AVDD
+*.opin OUT
+*.iopin AVSS
+*.ipin Vbp
+*.ipin Vbn
+XM1 net2 Vbn AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=2 m=2
+XM2 OUT IN net2 AVSS sky130_fd_pr__nfet_g5v0d10v5 L=0.5 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=1
+XM3 OUT IN net1 AVDD sky130_fd_pr__pfet_g5v0d10v5 L=0.5 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XM4 net1 Vbp AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=2 m=2
+.ends
+
+
+* expanding   symbol:  xschem/control_starved_vco_analog.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/control_starved_vco_analog.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/control_starved_vco_analog.sch
+.subckt control_starved_vco_analog AVDD AVSS iref Vctrl Vbp Vbn
+*.iopin AVDD
+*.iopin AVSS
+*.ipin iref
+*.opin Vbp
+*.ipin Vctrl
+*.opin Vbn
+XM1 iref iref AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=10 m=10
+XM2 Vbp Vctrl AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=3 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=1
+XM3 Vbp iref AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=16 m=16
+XM4 Vbn Vbn AVSS AVSS sky130_fd_pr__nfet_g5v0d10v5 L=1 W=1 nf=1 ad=0.29 as=0.29 pd=2.58 ps=2.58 nrd=0.29 nrs=0.29 sa=0 sb=0 sd=0
++ mult=1
+XM5 Vbp Vbp AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+XM6 Vbn Vbp AVDD AVDD sky130_fd_pr__pfet_g5v0d10v5 L=1 W=2.5 nf=1 ad=0.725 as=0.725 pd=5.58 ps=5.58 nrd=0.116 nrs=0.116 sa=0 sb=0
++ sd=0 mult=1
+.ends
+
+
+* expanding   symbol:  xschem/voucher_unit_cell_II.sym # of pins=7
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/voucher_unit_cell_II.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/voucher_unit_cell_II.sch
+.subckt voucher_unit_cell_II DVDD DVSS MC CLK B MC_out CLK_out
+*.ipin MC
+*.ipin CLK
+*.ipin B
+*.iopin DVDD
+*.iopin DVSS
+*.opin MC_out
+*.opin CLK_out
+x1 DVDD DVSS D1 CLK B Q1 MC_out dff_tspc_dual_module_II
+x2 CLK_bar MC VGND VNB VPB VPWR D1 sky130_fd_sc_hd__and2_1
+x3 DVDD DVSS D2 CLK net1 net2 dff_tspc_II
+x4 CLK_bar Q1 VGND VNB VPB VPWR D2 sky130_fd_sc_hd__nor2_2
+x5 net1 VGND VNB VPB VPWR CLK_out sky130_fd_sc_hd__inv_4
+x6 net1 VGND VNB VPB VPWR net3 sky130_fd_sc_hd__inv_4
+x7 net3 VGND VNB VPB VPWR CLK_bar sky130_fd_sc_hd__inv_4
+* noconn #net2
+.ends
+
+
+* expanding   symbol:  xschem/accumulator_x12.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/accumulator_x12.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/accumulator_x12.sch
+.subckt accumulator_x12 DVDD DVSS CLK K_in[0] K_in[1] K_in[2] K_in[3] K_in[4] K_in[5] K_in[6] K_in[7] K_in[8] K_in[9] K_in[10]
++ K_in[11] Q_out[0] Q_out[1] Q_out[2] Q_out[3] Q_out[4] Q_out[5] Q_out[6] Q_out[7] Q_out[8] Q_out[9] Q_out[10] Q_out[11] C_out
+*.ipin CLK
+*.ipin K_in[0],K_in[1],K_in[2],K_in[3],K_in[4],K_in[5],K_in[6],K_in[7],K_in[8],K_in[9],K_in[10],K_in[11]
+*.iopin DVDD
+*.iopin DVSS
+*.opin Q_out[0],Q_out[1],Q_out[2],Q_out[3],Q_out[4],Q_out[5],Q_out[6],Q_out[7],Q_out[8],Q_out[9],Q_out[10],Q_out[11]
+*.opin C_out
+x1 DVDD DVSS K_in[0] CLK DVSS Q_out[0] net1 accumulator_bit
+x2 DVDD DVSS K_in[1] CLK net1 Q_out[1] net2 accumulator_bit
+x3 DVDD DVSS K_in[2] CLK net2 Q_out[2] net3 accumulator_bit
+x4 DVDD DVSS K_in[3] CLK net3 Q_out[3] C_34 accumulator_bit
+x5 DVDD DVSS K_in[4] CLK C_34 Q_out[4] net4 accumulator_bit
+x6 DVDD DVSS K_in[5] CLK net4 Q_out[5] net5 accumulator_bit
+x7 DVDD DVSS K_in[6] CLK net5 Q_out[6] net6 accumulator_bit
+x8 DVDD DVSS K_in[7] CLK net6 Q_out[7] C_78 accumulator_bit
+x9 DVDD DVSS K_in[8] CLK C_78 Q_out[8] net7 accumulator_bit
+x10 DVDD DVSS K_in[9] CLK net7 Q_out[9] net8 accumulator_bit
+x11 DVDD DVSS K_in[10] CLK net8 Q_out[10] net9 accumulator_bit
+x12 DVDD DVSS K_in[11] CLK net9 Q_out[11] C_out accumulator_bit
+.ends
+
+
+* expanding   symbol:  xschem/dff_tspc.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/dff_tspc.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/dff_tspc.sch
+.subckt dff_tspc DVDD DVSS D CLK Q Q_bar
+*.iopin DVDD
+*.ipin D
+*.iopin DVSS
+*.ipin CLK
+*.opin Q
+*.opin Q_bar
+XM1 net1 D DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=8 m=8
+XM2 A CLK net1 DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=8 m=8
+XM3 B CLK DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=16 m=16
+XM4 Q_bar B DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.15 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=16 m=16
+XM5 A D DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM6 net2 CLK DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=8 m=8
+XM7 B A net2 DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=8 m=8
+XM8 Q_bar CLK net3 DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM9 net3 B DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+x1 Q_bar DVSS DVSS DVDD DVDD Q sky130_fd_sc_hd__inv_4
+.ends
+
+
+* expanding   symbol:  xschem/full_adder.sym # of pins=5
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/full_adder.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/full_adder.sch
+.subckt full_adder A B C_in SUM C_out
+*.ipin A
+*.ipin B
+*.ipin C_in
+*.opin SUM
+*.opin C_out
+x1 A B VGND VNB VPB VPWR net1 sky130_fd_sc_hd__xor2_2
+x2 net1 C_in VGND VNB VPB VPWR SUM sky130_fd_sc_hd__xor2_2
+x3 C_in net1 VGND VNB VPB VPWR net2 sky130_fd_sc_hd__nand2_2
+x4 net2 net3 VGND VNB VPB VPWR C_out sky130_fd_sc_hd__nand2_2
+x5 A B VGND VNB VPB VPWR net3 sky130_fd_sc_hd__nand2_2
+.ends
+
+
+* expanding   symbol:  xschem/dff_tspc_dual_module_II.sym # of pins=7
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/dff_tspc_dual_module_II.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/dff_tspc_dual_module_II.sch
+.subckt dff_tspc_dual_module_II DVDD DVSS D CLK B_in Q MC_out
+*.iopin DVDD
+*.ipin D
+*.iopin DVSS
+*.ipin CLK
+*.opin Q
+*.opin MC_out
+*.ipin B_in
+XM1 net1 D DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=8 m=8
+XM2 A CLK net1 DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=8 m=8
+XM3 B CLK net2 DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=8 m=8
+XM4 Q_bar B DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=14 m=14
+XM5 A D DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM6 net3 CLK DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=8 m=8
+XM7 B A net3 DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=8 m=8
+XM8 Q_bar CLK net4 DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM9 net4 B DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+x1 Q_bar VGND VNB VPB VPWR Q sky130_fd_sc_hd__inv_4
+XM10 net2 B_in DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=8 m=8
+x2 A VGND VNB VPB VPWR MC_out sky130_fd_sc_hd__inv_2
+.ends
+
+
+* expanding   symbol:  xschem/dff_tspc_II.sym # of pins=6
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/dff_tspc_II.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/dff_tspc_II.sch
+.subckt dff_tspc_II DVDD DVSS D CLK Q Q_bar
+*.iopin DVDD
+*.ipin D
+*.iopin DVSS
+*.ipin CLK
+*.opin Q
+*.opin Q_bar
+XM1 net1 D DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=8 m=8
+XM2 A CLK net1 DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=8 m=8
+XM3 B CLK DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=16 m=16
+XM4 Q_bar B DVDD DVDD sky130_fd_pr__pfet_01v8 L=0.30 W=0.55 nf=1 ad=0.1595 as=0.1595 pd=1.68 ps=1.68 nrd=0.527272727272727
++ nrs=0.527272727272727 sa=0 sb=0 sd=0 mult=16 m=16
+XM5 A D DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM6 net2 CLK DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=8 m=8
+XM7 B A net2 DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=8 m=8
+XM8 Q_bar CLK net3 DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+XM9 net3 B DVSS DVSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.42 nf=1 ad=0.1218 as=0.1218 pd=1.42 ps=1.42 nrd=0.69047619047619
++ nrs=0.69047619047619 sa=0 sb=0 sd=0 mult=4 m=4
+x1 Q_bar VGND VNB VPB VPWR Q sky130_fd_sc_hd__inv_4
+.ends
+
+
+* expanding   symbol:  xschem/accumulator_bit.sym # of pins=7
+** sym_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/accumulator_bit.sym
+** sch_path: /foss/designs/sky130_AMS_ip__fractional_N_pll/xschem/accumulator_bit.sch
+.subckt accumulator_bit DVDD DVSS K_in CLK C_in Q_out C_out
+*.iopin DVDD
+*.ipin K_in
+*.iopin DVSS
+*.ipin CLK
+*.opin Q_out
+*.ipin C_in
+*.opin C_out
+x1 DVDD DVSS net1 CLK Q_out Q_bar dff_tspc
+x2 Q_out K_in C_in net1 C_out full_adder
+.ends
+
+.end

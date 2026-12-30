@@ -1,0 +1,92 @@
+name=COMMANDS simulator=ngspice only_toplevel=false value="
+.param dvdd=1.8 dvss=0 avdd=3.3 avss=0 iref=5u idc=20u
+.param tref=100n tdel=5.037n tr=100p tempv=27
+.param tstop=40u tstart=15u
+.param nw=27 kw=0 force=0 mc={dvdd}
+.param nbase={33+nw-32*floor((nw+1)/32)}
+.param nexp={nbase+kw/4096}
+.param m0={dvdd*(nw-2*floor(nw/2))}
+.param m1={dvdd*(floor(nw/2)-2*floor(nw/4))}
+.param m2={dvdd*(floor(nw/4)-2*floor(nw/8))}
+.param m3={dvdd*(floor(nw/8)-2*floor(nw/16))}
+.param m4={dvdd*(floor(nw/16)-2*floor(nw/32))}
+.param k0={dvdd*(kw-2*floor(kw/2))}
+.param k1={dvdd*(floor(kw/2)-2*floor(kw/4))}
+.param k2={dvdd*(floor(kw/4)-2*floor(kw/8))}
+.param k3={dvdd*(floor(kw/8)-2*floor(kw/16))}
+.param k4={dvdd*(floor(kw/16)-2*floor(kw/32))}
+.param k5={dvdd*(floor(kw/32)-2*floor(kw/64))}
+.param k6={dvdd*(floor(kw/64)-2*floor(kw/128))}
+.param k7={dvdd*(floor(kw/128)-2*floor(kw/256))}
+.param k8={dvdd*(floor(kw/256)-2*floor(kw/512))}
+.param k9={dvdd*(floor(kw/512)-2*floor(kw/1024))}
+.param k10={dvdd*(floor(kw/1024)-2*floor(kw/2048))}
+.param k11={dvdd*(floor(kw/2048)-2*floor(kw/4096))}
+.param nz=1 nt=100p kb=1.380649e-23 gam=1
+.param gm_tot=110u r_lf=20.3k
+.param icp=0 sig_pfd=0
+.param in_stage={nz*sqrt(4*kb*(tempv+273.15)*gam*gm_tot)}
+.param in_cp1={nz*0.97p}
+.param in_bp={nz*3.98p} in_bn={nz*4.11p}
+.param in_rlf={nz*sqrt(4*kb*(tempv+273.15)/r_lf)}
+.param in_pfd={nz*icp*sig_pfd*sqrt(2*10e6)}
+.param in_vc={sqrt(in_cp1*in_cp1+in_pfd*in_pfd)}
+.param sg_stage={in_stage/sqrt(2*nt)}
+.param sg_vc={in_vc/sqrt(2*nt)}
+.param sg_bp={in_bp/sqrt(2*nt)}
+.param sg_bn={in_bn/sqrt(2*nt)}
+.param sg_rlf={in_rlf/sqrt(2*nt)}
+.temp {tempv}
+.csparam tstop_c={tstop}
+.csparam tstart_c={tstart}
+.csparam dvdd_c={dvdd}
+.csparam avdd_c={avdd}
+.csparam nexp_c={nexp}
+.csparam nw_c={nw}
+.csparam kw_c={kw}
+.csparam force_c={force}
+.csparam nz_c={nz}
+.csparam temp_c={tempv}
+.include /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/spice/sky130_fd_sc_hd.spice
+.global VPWR VGND VPB VNB
+Vpwr VPWR 0 {dvdd}
+Vpb  VPB  0 {dvdd}
+Vgnd VGND 0 {dvss}
+Vnb  VNB  0 {dvss}
+.if (force == 1)
+Vd0 x1.DIV_ctrl[0] 0 {dvdd}
+Vd1 x1.DIV_ctrl[1] 0 0
+.endif
+Ed0 dctl0 0 x1.DIV_ctrl[0] 0 1
+Ed1 dctl1 0 x1.DIV_ctrl[1] 0 1
+.if (nz == 1)
+Ivn1 x1.x6.a 0 dc 0 trnoise({sg_stage} {nt} 0 0 0 0 0)
+Ivn2 x1.x6.b 0 dc 0 trnoise({sg_stage} {nt} 0 0 0 0 0)
+Ivn3 out 0 dc 0 trnoise({sg_stage} {nt} 0 0 0 0 0)
+Icpn v_control 0 dc 0 trnoise({sg_vc} {nt} 0 0 0 0 0)
+Ibpn x1.x6.vbp 0 dc 0 trnoise({sg_bp} {nt} 0 0 0 0 0)
+Ibnn x1.x6.vbn 0 dc 0 trnoise({sg_bn} {nt} 0 0 0 0 0)
+Irlf v_control x1.x5.net1 dc 0 trnoise({sg_rlf} {nt} 0 0 0 0 0)
+.endif
+.ic v(v_control)=0
+.ic v(out)=0
+.option klu
+.control
+  set num_threads=4
+  option gmin=1e-15 itl1=500 itl2=500 reltol=2e-3
+  save v(vin_ref) v(vin_osc) v(dvout) v(v_control) v(x1.up_pfd) v(x1.down_pfd) i(v19) i(v20) i(vpwr) v(dctl0) v(dctl1)
+  optran 0 0 0 100p 20n 0
+  tran 1p $&tstop_c 0 50p
+  write fractional_pll_top_tb_noise.raw v(vin_ref) v(vin_osc) v(dvout) v(v_control) v(x1.up_pfd) v(x1.down_pfd) i(v19) i(v20) i(vpwr) v(dctl0) v(dctl1)
+  echo dvdd $&dvdd_c > run_params.txt
+  echo avdd $&avdd_c >> run_params.txt
+  echo nexp $&nexp_c >> run_params.txt
+  echo tstart $&tstart_c >> run_params.txt
+  echo tstop $&tstop_c >> run_params.txt
+  echo nw $&nw_c >> run_params.txt
+  echo kw $&kw_c >> run_params.txt
+  echo force $&force_c >> run_params.txt
+  echo nz $&nz_c >> run_params.txt
+  echo tempv $&temp_c >> run_params.txt
+.endc
+"
