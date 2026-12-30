@@ -35,8 +35,8 @@ ypos2=2
 divy=5
 subdivy=1
 unity=1
-x1=3.6935718e-06
-x2=6.3772375e-06
+x1=0
+x2=2e-05
 divx=5
 subdivx=1
 xlabmag=1.0
@@ -50,15 +50,15 @@ logx=0
 logy=0
 }
 B 2 1110 -40 1910 360 {flags=graph
-y1=0.014
+y1=0.01
 y2=2
 ypos1=0
 ypos2=2
 divy=5
 subdivy=1
 unity=1
-x1=3.6935718e-06
-x2=6.3772375e-06
+x1=0
+x2=2e-05
 divx=5
 subdivx=1
 xlabmag=1.0
@@ -70,8 +70,7 @@ dataset=-1
 unitx=1
 logx=0
 logy=0
-hcursor1_y=1.6879791
-hcursor2_y=1.6947058}
+}
 B 2 1930 -40 2730 360 {flags=graph
 y1=-0.09
 y2=1.8
@@ -80,8 +79,8 @@ ypos2=2
 divy=5
 subdivy=1
 unity=1
-x1=3.6935718e-06
-x2=6.3772375e-06
+x1=0
+x2=2e-05
 divx=5
 subdivx=1
 xlabmag=1.0
@@ -91,10 +90,9 @@ dataset=-1
 unitx=1
 logx=0
 logy=0
-hcursor1_y=1.6879791
-hcursor2_y=1.6947058
 color=4
-node=dctl1}
+node=dctl1
+}
 B 2 1930 -460 2730 -60 {flags=graph
 y1=-0.09
 y2=1.8
@@ -103,8 +101,8 @@ ypos2=2
 divy=5
 subdivy=1
 unity=1
-x1=3.6935718e-06
-x2=6.3772375e-06
+x1=0
+x2=2e-05
 divx=5
 subdivx=1
 xlabmag=1.0
@@ -114,8 +112,6 @@ dataset=-1
 unitx=1
 logx=0
 logy=0
-hcursor1_y=1.6879791
-hcursor2_y=1.6947058
 color=7
 node=dctl0}
 N -700 -250 -600 -250 {lab=vin_ref}
@@ -311,21 +307,21 @@ C {lab_wire.sym} -740 480 3 1 {name=p52 sig_type=std_logic lab=AVDD}
 C {lab_wire.sym} -680 480 3 1 {name=p53 sig_type=std_logic lab=AVDD}
 C {lab_wire.sym} -740 630 3 1 {name=p54 sig_type=std_logic lab=IDC}
 C {lab_wire.sym} -680 630 3 1 {name=p55 sig_type=std_logic lab=iref}
-C {code.sym} 675 -900 0 0 {name=SS_MODELS
+C {code.sym} 675 -900 0 0 {name=TT_MODELS
 only_toplevel=true
 format="tcleval( @value )"
 value="
 ** opencircuitdesign pdks install
-.lib $::SKYWATER_MODELS/sky130.lib.spice ss
+.lib $::SKYWATER_MODELS/sky130.lib.spice tt
 "
 spice_ignore=false}
-C {code_shown.sym} -2390 -715 0 0 {name=COMMANDS
+C {code_shown.sym} -2360 -745 0 0 {name=COMMANDS
 simulator=ngspice
 only_toplevel=false
 value="
-.param dvdd=1.62 dvss=0 avdd=3 avss=0 iref=5u idc=20u
-.param tref=100n tdel=5n tr=100p tstop=20u tempv=-40
-.param nw=27 kw=410 force=0 mc=\{dvdd\}
+.param dvdd=1.8 dvss=0 avdd=3.3 avss=0 iref=5u idc=20u
+.param tref=100n tdel=5n tr=100p tstop=20u tempv=27
+.param nw=27 kw=1024 force=0 mc=\{dvdd\}
 .param nexp=\{33+nw-32*floor((nw+1)/32)\}
 .param nexpf=\{nexp+kw/4096\}
 .param m0=\{dvdd*(nw-2*floor(nw/2))\}
@@ -362,6 +358,11 @@ Vd1 x1.DIV_ctrl[1] 0 0
 .endif
 Ed0 dctl0 0 x1.DIV_ctrl[0] 0 1
 Ed1 dctl1 0 x1.DIV_ctrl[1] 0 1
+Eb0 bctl0 0 x1.B[0] 0 1
+Eb1 bctl1 0 x1.B[1] 0 1
+Eb2 bctl2 0 x1.B[2] 0 1
+Eb3 bctl3 0 x1.B[3] 0 1
+Eb4 bctl4 0 x1.B[4] 0 1
 .ic v(v_control)=0
 .ic v(out)=0
 .option klu
@@ -375,12 +376,12 @@ Ed1 dctl1 0 x1.DIV_ctrl[1] 0 1
   tran 1p $&tstop_c 0 20p
   write fractional_pll_top_tb.raw v(vin_ref) v(vin_osc) v(dvout) v(out) v(x1.up_pfd) v(x1.down_pfd) v(x1.up_cp) v(x1.down_cp) v(v_control) v(dctl0) v(dctl1)
   wrdata pll_wave.txt v(vin_ref) v(vin_osc) v(dvout) v(out) v(x1.up_pfd) v(x1.down_pfd) v(x1.up_cp) v(x1.down_cp) v(v_control) v(dctl0) v(dctl1)
-  shell python3 /headless/.xschem/simulations/pll_post_ssc.py pll_wave.txt $&dvdd_c $&avdd_c $&nexp_c 0.01 15 20
+  shell python3 /headless/.xschem/simulations/pll_post.py pll_wave.txt $&dvdd_c $&avdd_c $&nexp_c 0.03 15 20
   load pll_div.raw
   write pll_div_b.raw all
   shell cat pll_results.txt
 .endc
-"ff}
+"}
 C {launcher.sym} 900 -890 0 0 {name=h5
 descr="load waves"
 tclcommand="xschem raw_read $netlist_dir/fractional_pll_top_tb.raw tran"
