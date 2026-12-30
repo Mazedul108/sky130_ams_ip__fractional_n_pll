@@ -61,7 +61,7 @@ N -1080 540 1540 540 {lab=vin_osc}
 N -1080 60 -1080 540 {lab=vin_osc}
 N -1080 60 -980 60 {lab=vin_osc}
 N 600 -540 700 -540 {lab=K_in[0:11]}
-N 600 -460 700 -460 {lab=vin_ref}
+N 600 -460 700 -460 {lab=vin_osc}
 N 780 -660 780 -580 {lab=DVDD}
 N 780 -420 780 -340 {lab=DVSS}
 N 860 -500 1040 -500 {lab=DIV_ctrl[0:1]}
@@ -112,7 +112,7 @@ N -600 -140 -360 -140 {lab=up_pfd}
 N -600 -140 -600 -40 {lab=up_pfd}
 N -680 -40 -600 -40 {lab=up_pfd}
 N 1240 -20 1340 -20 {lab=B[0:4]}
-N 1200 -470 1280 -470 {lab=#net1}
+N 1200 -470 1280 -470 {lab=B[0:4]}
 C {xschem/pfd_dff_tspc.sym} -780 0 0 0 {name=x1}
 C {xschem/level_shifter_lo2hi.sym} -260 160 0 0 {name=x3}
 C {xschem/charge_pump.sym} 160 50 0 0 {name=x4}
@@ -152,7 +152,8 @@ C {lab_wire.sym} 840 -50 3 1 {name=p27 sig_type=std_logic lab=AVDD}
 C {lab_wire.sym} 960 -60 3 1 {name=p28 sig_type=std_logic lab=AVSS}
 C {lab_wire.sym} 1000 80 1 1 {name=p29 sig_type=std_logic lab=DVDD}
 C {lab_wire.sym} 960 80 3 0 {name=p30 sig_type=std_logic lab=DVSS}
-C {lab_wire.sym} 660 -460 0 0 {name=p31 sig_type=std_logic lab=vin_ref}
+C {lab_wire.sym} 660 -460 0 0 {name=p31 sig_type=std_logic lab=vin_osc
+}
 C {lab_wire.sym} 680 -540 0 0 {name=p32 sig_type=std_logic lab=K_in[0:11]}
 C {lab_wire.sym} 780 -600 3 1 {name=p33 sig_type=std_logic lab=DVDD}
 C {lab_wire.sym} 780 -400 3 0 {name=p34 sig_type=std_logic lab=DVSS}
