@@ -273,14 +273,12 @@ value="
 .lib $::SKYWATER_MODELS/sky130.lib.spice tt
 "
 spice_ignore=false}
-C {code_shown.sym} -2360 -975 0 0 {name=COMMANDS 
-simulator=ngspice 
-only_toplevel=false 
-value="
+C {code_shown.sym} -2290 -1065 0 0 {name=COMMANDS simulator=ngspice only_toplevel=false value="
+
 .param dvdd=1.8 dvss=0 avdd=3.3 avss=0 iref=5u idc=20u
 .param tref=100n tdel=5.037n tr=100p tempv=27
 .param tstop=40u tstart=15u
-.param nw=27 kw=0 force=0 mc=\{dvdd\}
+.param nw=27 kw=410 force=0 mc=\{dvdd\}
 .param nbase=\{33+nw-32*floor((nw+1)/32)\}
 .param nexp=\{nbase+kw/4096\}
 .param m0=\{dvdd*(nw-2*floor(nw/2))\}

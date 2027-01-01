@@ -1,0 +1,38 @@
+metric,key,value,unit,spec_typ,spec_limits,status
+"Output frequency",f_out_MHz,601.0017,MHz,,"",info
+"Division ratio N measured",N_measured,60.1002,,,"",info
+"Division ratio N expected",N_expected,60.1001,,,"",info
+"Frequency error vs N expected",f_error_ppm,1.1790,ppm,,"",info
+"Frequency resolution (design, fref/4096)",resolution_design_kHz,2.4414,kHz,,"",design value
+"Lock time (to +-0.1 %)",lock_time_us,5.1328,us,6,"20",PASS
+"Phase noise at 100 kHz",pn_100kHz_dBcHz,n/a,dBc/Hz,,"",n/a
+"Phase noise at 1 MHz",pn_1MHz_dBcHz,-60.9229,dBc/Hz,-80,"-70",FAIL
+"Phase noise at 10 MHz",pn_10MHz_dBcHz,-87.9122,dBc/Hz,,"",info
+"RMS jitter, integrated",jitter_rms_int_ps,438.9197,ps,50,"100",FAIL
+"TIE jitter rms",tie_rms_ps,466.0293,ps,,"",info
+"TIE jitter peak-peak",tie_pp_ps,2609.8005,ps,,"",info
+"Period jitter rms",period_jitter_rms_ps,11.9923,ps,,"",info
+"Cycle-to-cycle jitter rms",c2c_jitter_rms_ps,8.2200,ps,,"",info
+"Reference spur (phase spectrum)",spur_fref_dBc,n/a,dBc,,"",n/a
+"Reference spur (output spectrum)",spectrum_spur_fref_dBc,-14.4361,dBc,,"",info
+"Fractional spur at K/4096*fref offset",spur_frac_dBc,-11.8090,dBc,,"",info
+"Fractional spur offset",spur_frac_offset_MHz,1.0010,MHz,,"",info
+"Largest spur (phase spectrum)",spur_largest_dBc,-36.1830,dBc,,"",info
+"Largest spur offset",spur_largest_offset_MHz,10.0000,MHz,,"",info
+"Eye width",eye_width_ps,-1479.9086,ps,,"",info
+"Eye width (of half period)",eye_width_pct_UI,-177.8855,%,,"",info
+"Eye height",eye_height_V,-1.9137,V,,"",info
+"Duty cycle",duty_cycle_pct,49.6052,%,50,"40 .. 60",PASS
+"Rise time 10-90 %",rise_time_10_90_ps,63.2521,ps,,"",info
+"Fall time 90-10 %",fall_time_90_10_ps,58.7641,ps,,"",info
+"Static phase offset (fb - ref)",static_phase_offset_ps,298.2132,ps,,"",info
+"UP pulse width (locked)",up_pulse_ps,1372.3250,ps,,"",info
+"DOWN pulse width (locked)",down_pulse_ps,1055.4800,ps,,"",info
+"DIV_ctrl[1:0] in window",divctrl_state,toggling,,,"",info
+"DIV_ctrl toggles in window",divctrl_toggles,614.0000,,,"",info
+"Vctrl average",vctrl_avg_V,1.7729,V,,"",info
+"Vctrl ripple peak-peak",vctrl_pp_mV,62.9648,mV,,"",info
+"Power, i(v19) x DVDD",power_v19_mW,0.5368,mW,,"",info
+"Power, i(v20) x AVDD",power_v20_mW,5.7244,mW,,"",info
+"Power, i(vpwr) x DVDD (std cells)",power_vpwr_mW,0.2336,mW,,"",info
+"Power total",power_total_mW,6.4947,mW,7,"10",PASS
